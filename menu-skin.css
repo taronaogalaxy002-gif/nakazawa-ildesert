@@ -1,0 +1,200 @@
+/*
+ * 筐体の質感。#stage[data-skin] が付いた画面にだけ効く (付ける画面は menu-skin.js)。
+ * 強さは下の変数で決める。何も付けない時が「引いた版」(本番)、#stage[data-amp="120"] が最初の濃い版。
+ *
+ * 質感の決まり
+ *  1. 面 = 下地のグラデーション + ザラ紙 (skin-grain.png) + 網点 (skin-dot.png / skin-tone.png)
+ *  2. 金属 = 下地 + ヘアライン (skin-hair.png)
+ *  3. 枠 = 太い黒 3px + 内側の白い縁 1.5px + 下に落ちる黒い段
+ *  4. 光沢 = 115度の白いスジ2本
+ *  5. 文字 = 黒フチの層 + 2段の影 + 上に白→黄→橙の層 (data-t を重ねる)
+ *  6. 溝 = 内側の影 (上は黒く、下は細く光る)
+ */
+#grade,#wm,#poster,#edge,#side2,#edge2,#rim{display:none}
+
+#stage[data-skin]{--vx:520px;--vy:140px;
+  --vig:.4;--wm:.92;--grain:.4;--dot:.4;--tone-a:.5;--line-a:.62;--gloss:.32;--poster-a:.95;--veil:.55;
+  --glow1:8px 6px;--glow2:18px 10px;--glow3:30px 10px;--floor:.65}
+#stage[data-skin][data-amp="120"]{
+  --vig:.52;--wm:1;--grain:.56;--dot:.6;--tone-a:.68;--line-a:.76;--gloss:.5;--veil:.3;
+  --glow1:10px 7px;--glow2:23px 12px;--glow3:38px 13px;--floor:.82}
+/* 系統ごとの基調色。今はガレージ系だけ使う */
+#stage[data-family="garage"]{--p1:#e6dbc2;--p2:#bba787;--p3:#6d5638;--ink:#121316;--accent:#ff8c1a;--band1:#1f9ecb;--band2:#0a527d}
+
+#stage[data-skin] #shade{display:none}
+
+/* ---------- 舞台の暗さ: 車を中心に周りを落とす ---------- */
+#stage[data-skin] #grade{display:block;position:absolute;left:calc(0px - var(--bx));top:calc(0px - var(--by));width:calc(100% + 2 * var(--bx));height:calc(393px + 2 * var(--by));pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(2,3,8,calc(var(--vig) * .45)),rgba(2,3,8,0) 22%),
+    linear-gradient(0deg,rgba(2,3,8,calc(var(--vig) * .4)),rgba(2,3,8,0) 30%),
+    radial-gradient(ellipse 46% 66% at calc(var(--vx) + var(--bx)) calc(var(--vy) + var(--by)),rgba(2,3,8,0) 0,rgba(2,3,8,0) 40%,rgba(2,3,8,calc(var(--vig) * .55)) 70%,rgba(2,3,8,var(--vig)) 100%)}
+/* 上から車へ落ちる光の筋 */
+#stage[data-skin] #grade::after{content:"";position:absolute;top:0;height:calc(var(--vy) + var(--by) + 40px);left:calc(var(--vx) + var(--bx) - 170px);width:340px;
+  background:linear-gradient(180deg,rgba(255,236,200,.2),rgba(255,236,200,.04));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+
+/* ---------- ゲームのロゴ: 画面の下。計器盤と操作ボタンの間の中央に、ボタンと下端をそろえる ---------- */
+#stage[data-skin] #wm{display:block;position:absolute;left:calc(50% + 27px);transform:translateX(-50%);bottom:12px;width:24%;pointer-events:none;opacity:var(--wm);
+  filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(0,0,0,.9))}
+
+/* ---------- 左のポスター面 (紙) と、右の紙の面 ---------- */
+#stage[data-skin] #poster{display:block;position:absolute;left:calc(0px - var(--bx));top:calc(0px - var(--by));height:calc(393px + 2 * var(--by));overflow:hidden;pointer-events:none;
+  opacity:var(--poster-a);background:linear-gradient(166deg,var(--p1),var(--p2) 55%,var(--p3) 100%)}
+#poster .tone,#side2 .tone{position:absolute;left:0;bottom:0;width:360px;height:420px;background:url(skin-tone.png) left bottom no-repeat;opacity:var(--tone-a)}
+#poster .bigwheel{position:absolute;left:calc(var(--bx) - 58px);top:calc(var(--by) + 40px);width:230px;height:230px;overflow:visible;fill:none;stroke:#3a2a14;stroke-width:1.6;opacity:.5}
+#poster .line{position:absolute;left:calc(var(--bx) - 132px);top:calc(var(--by) + 206px);width:440px;transform:rotate(-12deg);opacity:var(--line-a)}
+#poster .streak{position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,var(--gloss)) 29%,rgba(255,255,255,.05) 36%,transparent 37%,transparent 43%,rgba(255,255,255,calc(var(--gloss) * .6)) 44%,transparent 46%)}
+#poster::after,#side2::after{content:"";position:absolute;inset:0;background:url(skin-grain.png);opacity:var(--grain)}
+#stage[data-skin] #side2{display:block;position:absolute;right:calc(0px - var(--bx));top:calc(0px - var(--by));height:calc(393px + 2 * var(--by));overflow:hidden;pointer-events:none;
+  opacity:var(--poster-a);background:linear-gradient(200deg,var(--p1),var(--p2) 55%,var(--p3) 100%)}
+#side2 .tone{left:auto;right:0;transform:scaleX(-1)}
+/* 面の境目: 黒 → 系統の色 → 黒 → 白い細線 */
+#stage[data-skin] #edge,#stage[data-skin] #edge2{display:block;position:absolute;top:calc(-8px - var(--by));height:calc(409px + 2 * var(--by));width:16px;transform:skewX(-14deg);pointer-events:none;
+  background:linear-gradient(90deg,#050506 0 4px,var(--accent) 4px 9px,#050506 9px 12px,rgba(255,245,225,.9) 12px 13.5px,#050506 13.5px 16px);box-shadow:9px 0 18px rgba(0,0,0,.72)}
+
+#stage[data-skin] #edge2{width:12px;background:linear-gradient(90deg,#050506 0 3px,rgba(255,245,225,.9) 3px 4.5px,#050506 4.5px 6px,var(--accent) 6px 9px,#050506 9px 12px);box-shadow:-8px 0 16px rgba(0,0,0,.6)}
+
+/* ---------- 黒い外枠と角の金具 ---------- */
+#stage[data-skin] #rim{display:block;position:absolute;left:calc(0px - var(--bx));top:calc(0px - var(--by));width:calc(100% + 2 * var(--bx));height:calc(393px + 2 * var(--by));z-index:6;pointer-events:none;
+  border:3px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 0 26px rgba(0,0,0,.6)}
+#rim i{position:absolute;width:34px;height:34px;border:0 solid #aeb6c2;filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 1px #000)}
+#rim i:nth-child(1){left:2px;top:2px;border-width:3px 0 0 3px}
+#rim i:nth-child(2){right:2px;top:2px;border-width:3px 3px 0 0}
+#rim i:nth-child(3){left:2px;bottom:2px;border-width:0 0 3px 3px}
+#rim i:nth-child(4){right:2px;bottom:2px;border-width:0 3px 3px 0}
+
+/* ---------- 画面名 ---------- */
+#stage[data-skin] #heading{left:calc(clamp(236px,34%,292px) + 26px);top:5px}
+#stage[data-skin] #heading h1{position:relative;font-size:40px;line-height:48px;font-style:normal;letter-spacing:-.5px;transform:skewX(-14deg);color:#08080a;
+  -webkit-text-stroke:9px #08080a;paint-order:stroke fill;text-shadow:0 4px 0 #08080a,5px 8px 0 rgba(0,0,0,.6)}
+#stage[data-skin] #heading h1::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;-webkit-text-stroke:0;text-shadow:none;
+  background:linear-gradient(#fff 36%,#ffe65a 55%,#ff8410 82%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#stage[data-skin] #heading h1::before{content:"";position:absolute;z-index:-1;left:-20px;right:-30px;bottom:1px;height:19px;border:3px solid #08080a;
+  background:url(skin-hair.png),linear-gradient(#e8341c,#8d0d08);box-shadow:inset 0 0 0 1.5px #ffd94a,0 4px 0 rgba(0,0,0,.5),0 0 24px 8px rgba(0,0,0,.55)}
+
+/* ---------- 名札とランクの紋章 ---------- */
+#stage[data-skin] #plate{top:12px;height:62px;width:clamp(236px,34%,292px)}
+#stage[data-skin] #plate::before{border:3px solid #08080a;
+  background:linear-gradient(rgba(240,230,205,var(--veil)),rgba(240,230,205,var(--veil))),url(skin-grain.png),linear-gradient(115deg,transparent 58%,rgba(255,255,255,.85) 59%,rgba(255,255,255,.1) 66%,transparent 67%),linear-gradient(#fffaee,#eadfc4 50%,#b3a07c);
+  box-shadow:inset 0 0 0 1.5px #fff,inset 0 -7px 0 rgba(120,74,20,.28),0 5px 0 rgba(0,0,0,.6),0 10px 18px rgba(0,0,0,.65)}
+#stage[data-skin] #face{width:50px;height:50px;border:3px solid #08080a;box-shadow:inset 0 0 0 1.5px #fff,0 3px 0 rgba(0,0,0,.45)}
+#stage[data-skin] #who{text-align:center}
+#stage[data-skin] #who b{font-size:19px;font-weight:900}
+#stage[data-skin] #who.two b{font-size:12px}
+#stage[data-skin] #rank{position:relative;width:68px;height:77px;margin:-2px -18px -16px 0;display:flex;align-items:center;justify-content:center;padding-bottom:4px;
+  font-size:32px;color:#fff;-webkit-text-stroke:6px #08080a;paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.75);
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,200,60,.55));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 68'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c0'/%3E%3Cstop offset='.3' stop-color='%23f2b51c'/%3E%3Cstop offset='.5' stop-color='%23fff0a8'/%3E%3Cstop offset='.72' stop-color='%23b4770c'/%3E%3Cstop offset='1' stop-color='%23ffd95a'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2337c47a'/%3E%3Cstop offset='.48' stop-color='%23127a48'/%3E%3Cstop offset='1' stop-color='%23053a22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M30 2l27 9v26c0 14-11 23-27 29C14 60 3 51 3 37V11z' fill='url(%23g)' stroke='%23060606' stroke-width='3.5'/%3E%3Cpath d='M30 9l20 7v21c0 10-8 17-20 22C18 54 10 47 10 37V16z' fill='url(%23c)' stroke='%23060606' stroke-width='2.5'/%3E%3Cpath d='M30 11l18 6v9C38 22 22 27 12 33V17z' fill='%23fff' opacity='.28'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+
+/* ---------- 車の一覧: 上に名前、下に小さな札 ---------- */
+#stage[data-skin] .list{top:78px;z-index:3}
+#stage[data-skin] .list button{height:36px;width:186px;gap:5px;padding:0 4px 0 12px}
+#stage[data-skin] .list button::before{inset:1px 3px;border:2.5px solid #08080a;
+  background:url(skin-hair.png),linear-gradient(#fff,#e4ded0 52%,#b3aa97);box-shadow:inset 0 0 0 1px #fff,0 3px 0 rgba(0,0,0,.65),0 6px 10px rgba(0,0,0,.55)}
+#stage[data-skin] .list button img{width:62px;height:34px;margin:-9px -2px 0 -12px;filter:drop-shadow(0 2px 0 #08080a) drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+#stage[data-skin] .list .nm{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#stage[data-skin] .list button b{font-size:13px;font-weight:900;line-height:15px;transform:skewX(-8deg);overflow:visible;text-shadow:0 1px 0 #fff}
+#stage[data-skin] .list .specs{display:flex;gap:3px;margin-top:1px}
+#stage[data-skin] .list button em{font-style:normal;font-size:10px;font-weight:900;line-height:11px;padding:0 5px;color:#fff;background:#23262e;transform:skewX(-14deg);box-shadow:0 0 0 1px #08080a}
+#stage[data-skin] .list button em[data-d="FF"]{background:#127a48}
+#stage[data-skin] .list button em[data-d="FR"]{background:#c2270f}
+#stage[data-skin] .list button em[data-d="4WD"]{background:#0b62ad}
+#stage[data-skin] .list button em[data-d="MR"]{background:#a8560a}
+#stage[data-skin] .list button[aria-pressed="true"]{width:204px;z-index:2}
+#stage[data-skin] .list button[aria-pressed="true"]::before{border-color:#08080a;
+  background:url(skin-hair.png),linear-gradient(90deg,var(--accent) 0 14px,#08080a 14px 17px,transparent 17px),linear-gradient(#fff,#fff4cf 55%,#ffd15c);
+  box-shadow:inset 0 0 0 1.5px #fff,0 0 0 2px #ffd22e,0 0 var(--glow1) rgba(255,208,50,.95),0 0 var(--glow2) rgba(255,130,0,.62)}
+#stage[data-skin] .list button[aria-pressed="true"]::after{right:-10px;top:8px;border-width:9px 0 9px 13px;filter:drop-shadow(0 0 1px #000) drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px #ffb000)}
+#stage[data-skin] .list button i{position:absolute;left:-6px;top:-7px;font-style:normal;font-size:10px;font-weight:900;line-height:13px;padding:0 9px 0 6px;color:#fff;background:linear-gradient(#ff4a2c,#a80f08);
+  transform:rotate(-9deg);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%);filter:drop-shadow(0 2px 0 rgba(0,0,0,.65))}
+
+/* ---------- 右の色の欄 ---------- */
+#stage[data-skin] .choice{background:none;clip-path:none;isolation:isolate;top:62px;height:170px;gap:5px;padding:0 calc(6px + var(--bx)) 0 28px}
+#stage[data-skin] .choice::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:20px;right:-34px;transform:skewX(-14deg);border:3px solid #08080a;
+  background:linear-gradient(rgba(27,30,38,var(--veil)),rgba(27,30,38,var(--veil))),url(skin-grain-soft.png),url(skin-hair-soft.png),linear-gradient(#454b57,#1b1e26 48%,#090a0e);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 10px 14px rgba(0,0,0,.35),-5px 6px 0 rgba(0,0,0,.55),-8px 10px 22px rgba(0,0,0,.7)}
+#stage[data-skin] .choice h2{margin-top:-10px;font-size:13px;font-weight:900;line-height:20px;padding:0 12px;color:#fff;border:2px solid #08080a;background:linear-gradient(#ff4d2e,#9c0d07);
+  transform:skewX(-14deg);box-shadow:inset 0 0 0 1px rgba(255,220,120,.85),0 4px 0 rgba(0,0,0,.6)}
+#stage[data-skin] .choice output{font-size:27px;font-weight:900;line-height:32px;color:#ffe65a;-webkit-text-stroke:6px #08080a;paint-order:stroke fill;text-shadow:0 3px 0 #08080a,3px 6px 0 rgba(0,0,0,.6);transform:skewX(-14deg)}
+#stage[data-skin] .dots{grid-template-columns:repeat(2,30px);gap:7px 9px}
+#stage[data-skin] .dots i{height:23px;border:2.5px solid #050506;box-shadow:inset 0 7px 5px rgba(255,255,255,.5),inset 0 -6px 6px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6)}
+#stage[data-skin] .dots i.on{outline:0;box-shadow:inset 0 0 0 1.5px #fff,inset 0 7px 5px rgba(255,255,255,.5),0 0 0 3px #ffd22e,0 0 var(--glow1) rgba(255,200,40,.95),0 0 var(--glow2) rgba(255,120,0,.55)}
+
+/* ---------- 説明の小さな文字 ---------- */
+#stage[data-skin] .turn{top:206px;font-size:10px;font-weight:500;line-height:14px;padding:0 10px;border-radius:0;color:#e9e4d6;background:#0a0b0f;border:2px solid #000;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.55);transform:translateX(-50%) skewX(-14deg)}
+
+/* ---------- 下のカード ---------- */
+#stage[data-skin] #cards{top:226px;height:80px}
+/* 横に通るレール。カードはこの上に載る */
+#stage[data-skin] #cards::before{content:"";position:absolute;left:calc(0px - var(--bx));right:calc(0px - var(--bx));top:9px;bottom:-5px;
+  border-top:2px solid rgba(255,255,255,.75);border-bottom:2px solid rgba(255,255,255,.5);
+  background:linear-gradient(180deg,#050506 0 1.5px,var(--accent) 1.5px 4px,#050506 4px 6px,rgba(0,0,0,0) 6px calc(100% - 6px),#050506 calc(100% - 6px) calc(100% - 4px),var(--accent) calc(100% - 4px) calc(100% - 1.5px),#050506 calc(100% - 1.5px)),
+    url(skin-hair.png),linear-gradient(rgba(10,14,24,.78),rgba(22,30,46,.62));box-shadow:0 4px 12px rgba(0,0,0,.6)}
+#stage[data-skin] .card{width:134px;height:80px;--cut:19.9px}
+#stage[data-skin] .card .body{border:3px solid #050506;box-shadow:0 6px 0 rgba(0,0,0,.62),0 10px 16px rgba(0,0,0,.7)}
+#stage[data-skin] .card .body::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.72);
+  background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,var(--gloss)) 21%,rgba(255,255,255,.04) 29%,transparent 30%,transparent 36%,rgba(255,255,255,calc(var(--gloss) * .65)) 37%,transparent 39%)}
+#stage[data-skin] .card .pic{bottom:27px;filter:brightness(.74) saturate(.85);
+  background:repeating-conic-gradient(from 3deg at 50% 78%,rgba(255,255,255,.2) 0 4deg,rgba(255,255,255,0) 4deg 11deg),radial-gradient(ellipse 85% 90% at 50% 78%,#bff4ff,#27b4e6 30%,#0c62ad 62%,#05234a)}
+#stage[data-skin] .card.is-on .pic{filter:none}
+#stage[data-skin] .card.is-locked .pic{filter:brightness(.34) saturate(.3)}
+#stage[data-skin] .card .in>img,#stage[data-skin] .card .in>svg,#stage[data-skin] .card .in>.swatch{filter:drop-shadow(0 2px 0 rgba(0,0,0,.65))}
+#stage[data-skin] .card .in>svg{height:46px;width:auto}
+#stage[data-skin] .card .pic svg [fill="#2b95d6"]{fill:#f2fbff}
+#stage[data-skin] .card .pic::after{content:"";position:absolute;inset:0;background:url(skin-dot.png);opacity:var(--dot);
+  -webkit-mask-image:linear-gradient(160deg,#000 0,transparent 55%,#000 100%);mask-image:linear-gradient(160deg,#000 0,transparent 55%,#000 100%)}
+#stage[data-skin] .card .label{height:27px;border-top:2.5px solid #050506;background:url(skin-hair.png),linear-gradient(var(--band1),var(--band2));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 8px rgba(0,0,0,.4)}
+#stage[data-skin] .card .label>span{transform:none}
+#stage[data-skin] .card .label b{position:relative;overflow:visible;max-width:none;font-size:16px;font-weight:900;font-style:normal;line-height:20px;color:#07090c;
+  -webkit-text-stroke:5px #07090c;paint-order:stroke fill;text-shadow:0 2px 0 #07090c,2px 4px 0 rgba(0,0,0,.65)}
+#stage[data-skin] .card .label b::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;-webkit-text-stroke:0;text-shadow:none;
+  background:linear-gradient(#fff 40%,#cfe6ea 60%,#93b6bf 84%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#stage[data-skin] .card.is-on .label{background:url(skin-hair.png),linear-gradient(#4fdcff,#0d86d6 50%,#054a85)}
+#stage[data-skin] .card.is-on .label b::after{background-image:linear-gradient(#fff 38%,#ffe65a 56%,#ff8c14 82%)}
+#stage[data-skin] .card.is-on .body::after{box-shadow:inset 0 0 0 2px #fff}
+/* 選んだ1枚の光: 枠で止めず、床と隣のカードへこぼす */
+#stage[data-skin] .card.is-on .halo{box-shadow:0 0 0 2px #fffbe0,0 0 0 5px #ffd22e,
+  0 0 var(--glow1) rgba(255,214,64,.98),0 0 var(--glow2) rgba(255,158,18,.8),0 0 var(--glow3) rgba(255,94,0,.5)}
+#stage[data-skin] .card.is-on::before{content:"";position:absolute;z-index:-1;left:-34%;right:-34%;bottom:-24px;height:60px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,196,50,var(--floor)),rgba(255,130,0,calc(var(--floor) * .45)) 55%,rgba(255,110,0,0))}
+/* 装着中: 枠をまたぐリボン */
+#stage[data-skin] .card .tag{left:4px;top:-11px;z-index:4;font-size:12px;line-height:18px;padding:0 13px 0 9px;color:#fff;border:0;background:linear-gradient(#ff4a2c,#a00d07);
+  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%);transform:rotate(-7deg);box-shadow:inset 0 0 0 1.5px #ffd94a}
+/* 未解放: カードをはみ出す斜めの帯 */
+#stage[data-skin] .card .lockband{left:-6px;right:-6px;top:15px;height:23px;z-index:4;font-size:15px;font-weight:900;letter-spacing:3px;color:#a30f08;border:3px solid #08080a;
+  background:url(skin-grain.png),linear-gradient(#fffaee,#d6cdb6);transform:rotate(-9deg) skewX(-14deg);box-shadow:inset 0 0 0 2px #e6a90c,0 5px 0 rgba(0,0,0,.6),0 6px 12px rgba(0,0,0,.6)}
+#stage[data-skin] .card .lockband span{transform:none}
+#stage[data-skin] .arrow{top:10px;height:50px;width:48px;margin-left:-24px}
+#stage[data-skin] .arrow svg{width:28px;height:40px;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 8px rgba(255,160,0,.95))}
+#stage[data-skin] .arrow path{fill:#ffe65a;stroke:#08080a;stroke-width:4}
+
+/* ---------- 左下の計器盤 ---------- */
+#stage[data-skin] #wallet{isolation:isolate;left:10px;bottom:10px;gap:4px}
+#stage[data-skin] #wallet::before{content:"";position:absolute;z-index:-1;left:-34px;right:-9px;top:-8px;bottom:-18px;transform:skewX(-14deg);border:3px solid #050506;
+  background:linear-gradient(rgba(35,38,46,var(--veil)),rgba(35,38,46,var(--veil))),url(skin-grain-soft.png),url(skin-hair-soft.png),linear-gradient(#575c66,#23262e 40%,#0b0c10);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),6px 0 0 -0px rgba(0,0,0,.3),0 -5px 16px rgba(0,0,0,.65)}
+#stage[data-skin] .slot::before{inset:0 2px;background:url(skin-hair.png),linear-gradient(#1e0604,#4d150e);border:1.5px solid #050506;
+  box-shadow:inset 0 3px 5px rgba(0,0,0,.85),0 1.5px 0 rgba(255,255,255,.42)}
+#stage[data-skin] .slot{height:23px;padding:0 7px;gap:3px}
+#stage[data-skin] .slot .cups{gap:4px}
+#stage[data-skin] .slot small{color:#d9cfc0;font-weight:700}
+#stage[data-skin] .slot b{font-size:13px;font-weight:900;color:#fff}
+#stage[data-skin] .slot b.money{font-size:19px;color:#ffb21e;text-shadow:0 2px 0 #000,0 0 8px rgba(255,140,0,.75)}
+
+/* ---------- 右下の操作: 斜めの筐体ボタン ---------- */
+#stage[data-skin] #ops{right:14px;bottom:13px;display:grid;grid-template-columns:auto auto;justify-content:end;gap:8px 8px}
+#stage[data-skin] #wheel{grid-column:1 / -1;justify-self:end;height:29px}
+#stage[data-skin] .op,#stage[data-skin] #wheel{isolation:isolate;height:34px;border:0;border-radius:0;background:none;box-shadow:none}
+#stage[data-skin] .op{min-width:82px;padding:0 20px;font-size:18px;font-weight:900;line-height:34px;color:#fff;-webkit-text-stroke:4.5px #08080a;paint-order:stroke fill;text-shadow:0 2px 0 #08080a}
+#stage[data-skin] .op::before,#stage[data-skin] #wheel::before{content:"";position:absolute;z-index:-1;inset:0;transform:skewX(-14deg);border:3px solid #050506;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8),inset 0 -5px 0 rgba(0,0,0,.28),0 5px 0 rgba(0,0,0,.65),0 8px 12px rgba(0,0,0,.6)}
+#stage[data-skin] .op.ok{min-width:96px}
+#stage[data-skin] .op.ok::before{background:url(skin-hair.png),linear-gradient(115deg,transparent 52%,rgba(255,255,255,var(--gloss)) 53%,transparent 64%),linear-gradient(#ffdc4f,#ff920a 52%,#c04a00);
+  box-shadow:inset 0 0 0 1.5px #fff6c8,inset 0 -5px 0 rgba(90,30,0,.35),0 5px 0 rgba(0,0,0,.65),0 0 var(--glow1) rgba(255,186,30,.9)}
+#stage[data-skin] .op.back::before{background:url(skin-hair.png),linear-gradient(115deg,transparent 52%,rgba(255,255,255,var(--gloss)) 53%,transparent 64%),linear-gradient(#61d4ff,#0f7ccc 52%,#063a6a)}
+#stage[data-skin] #wheel{min-width:106px;padding:0 12px 0 9px;gap:5px}
+#stage[data-skin] #wheel::before{background:url(skin-hair.png),linear-gradient(#656b76,#2a2e37 52%,#121419)}
+#stage[data-skin] #wheel svg{width:22px;height:22px}
+#stage[data-skin] #wheel span{font-size:13px;font-weight:900;color:#fff;-webkit-text-stroke:3.5px #08080a;paint-order:stroke fill}
+#stage[data-skin] #wheel.over::before{border-color:var(--red)}

@@ -948,10 +948,45 @@
     return finish(c);
   }
 
+  /* メニュー用の舞台照明: 真上の主光、後ろからの冷たい縁取り、白く飛ぶ灯り。車や建物の形は変えない */
+  function glow(c, x, y, z, size, color, alpha) {
+    var tex = K.cached('glow' + color, function () {
+      return K.tex(128, 128, function (g) {
+        var r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        r.addColorStop(0, '#ffffff'); r.addColorStop(0.16, '#ffffff'); r.addColorStop(0.34, color); r.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+      });
+    });
+    var s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, opacity: alpha === undefined ? 1 : alpha,
+      blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    s.position.set(x, y, z);
+    s.scale.set(size, size, 1);
+    c.root.add(s);
+  }
+  function stageLight(c) {
+    function spot(color, power, x, y, z, angle) {
+      var l = new T.SpotLight(color, power, 26, angle, 0.6, 1.4);
+      l.position.set(x, y, z);
+      l.target.position.set(0, 0.2, 0);
+      c.scene.add(l, l.target);
+    }
+    spot('#fff0d8', 210, 1.6, 6.2, 3.8, 0.52);
+    spot('#63a8ff', 150, -6.0, 3.0, -3.6, 0.6);
+    spot('#ff9a4a', 90, 6.4, 2.4, -2.2, 0.6);
+    [-3.4, 3.4].forEach(function (x) { glow(c, x, 3.6, -2.5, 2.4, 'rgba(255,196,110,.75)'); });
+    [[-2.45, 3.18], [-0.6, 3.18], [1.3, 3.18], [3.2, 3.18], [5.05, 3.18]].forEach(function (p) {
+      K.box(0.7, 0.05, 0.05, K.basic('#eaf6ff'), p[0], p[1], -5.98, c.root);
+      glow(c, p[0], p[1], -5.9, 1.5, 'rgba(120,180,255,.5)', 0.9);
+    });
+  }
+
   /* ================= ガレージ ================= */
   function garage(time, weather) {
     var c = begin('garage', time, weather, [
-      { hemiSky: '#fff4e2', hemiGround: '#6d6154', hemiI: 1.0, sunI: 1.9, dir: [3, 8, 6], fog: '#dfe8ee' }
+      { hemiSky: '#fff4e2', hemiGround: '#6d6154', hemiI: 1.0, sunI: 1.9, dir: [3, 8, 6], fog: '#dfe8ee' },
+      null,
+      // 夜 = メニューの舞台照明。周りは沈め、回転台の上だけを強く照らす
+      { sky: ['#02040a', '#08101f', '#16223a'], fog: '#0a0f1c', sunI: 0.22, hemiSky: '#55648c', hemiGround: '#1b1410', hemiI: 0.34 }
     ]);
     c.scene.fog.near = 60;
     c.scene.fog.far = 300;
@@ -1001,10 +1036,10 @@
     // 作業台と壁の工具
     var peg = K.cached('pegboard', function () {
       var t = K.tex(512, 256, function (g) {
-        g.fillStyle = '#d8b37a'; g.fillRect(0, 0, 512, 256);
-        g.fillStyle = 'rgba(80,50,20,.45)';
+        g.fillStyle = '#39414c'; g.fillRect(0, 0, 512, 256);
+        g.fillStyle = 'rgba(0,0,0,.5)';
         for (var y = 14; y < 256; y += 22) for (var x = 14; x < 512; x += 22) g.fillRect(x, y, 4, 4);
-        g.strokeStyle = g.fillStyle = '#3c4249'; g.lineCap = 'round';
+        g.strokeStyle = g.fillStyle = '#aab3be'; g.lineCap = 'round';
         for (var i = 0; i < 7; i++) {
           var wx = 40 + i * 40, len = 150 - i * 12;
           g.lineWidth = 11; g.beginPath(); g.moveTo(wx, 46); g.lineTo(wx, 46 + len); g.stroke();
@@ -1045,16 +1080,10 @@
     });
     K.box(1.9, 1.42, 0.05, map, -4.2, 2.45, -6.2, c.root);
     // 回転台
-    var hazard = K.cached('hazard', function () {
-      var t = K.tex(256, 32, function (g) {
-        g.fillStyle = '#eab308'; g.fillRect(0, 0, 256, 32);
-        g.fillStyle = '#1c1e22';
-        for (var x = -32; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 16, 32); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); }
-      }, { repeat: [16, 1] });
-      return new T.MeshStandardMaterial({ map: t, roughness: 0.6 });
-    });
+    var skirt = K.std('#23262c', 0.38, 0.75);
     var table = new T.Group();
-    K.mesh(new T.CylinderGeometry(2.85, 2.95, 0.13, 64, 1, true), hazard, 0, -0.07, 0, table);
+    K.mesh(new T.CylinderGeometry(2.85, 2.95, 0.13, 64, 1, true), skirt, 0, -0.07, 0, table);
+    K.mesh(new T.TorusGeometry(2.86, 0.014, 6, 96), K.basic(time === 2 ? '#ffb45a' : '#c9ced6'), 0, -0.004, 0, table).rotation.x = PI / 2;
     var steelTop = K.std('#8c929a', 0.42, 0.55);
     flat(c, 0, 0, steelTop, 0, 0, 0, table).geometry = new T.CircleGeometry(2.85, 64).rotateX(-PI / 2);
     for (var i = 0; i < 12; i++) {
@@ -1068,6 +1097,7 @@
     table.add(c.holder);
     c.cam = { pos: [0, 2.2, 10], look: [0, 0.72, 0], fov: 30 };
     c.env = { sky: ['#f2ead8', '#e6dcc8', '#cfc2aa'], ground: '#8d7f6a' };
+    if (time === 2) stageLight(c);
     return finish(c);
   }
 

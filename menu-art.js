@@ -1,33 +1,9 @@
 /*
- * 画面で使う小さな絵: 線画アイコンとケントの顔 (すべてコード。外部素材なし)
+ * 案内役ケントの顔 (コードで描く。外部素材なし)。汎用の線画アイコンは使わない
  */
 (function (root) {
   'use strict';
   var ILDES = root.ILDES || (root.ILDES = {});
-
-  var ICONS = {
-    race: 'M4 22V3M4 4q4-2 8 0t8 0v9q-4 2-8 0t-8 0M8 4v9M12 4v9M16 4v9M4 8.5q4-2 8 0t8 0',
-    time: 'M12 22a8 8 0 100-16 8 8 0 000 16zM12 14l4-4M9 2h6M12 2v4M18 7l2-2',
-    online: 'M12 4a2 2 0 100 .1M5 18a2 2 0 100 .1M19 18a2 2 0 100 .1M12 6v6M12 12l-6 5M12 12l6 5M7 19h10',
-    free: 'M4 22L9 3M20 22L15 3M12 5v3M12 11v3M12 17v4',
-    daily: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',
-    story: 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14',
-    garage: 'M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 15h10M7 18h10',
-    settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5',
-    paint: 'M5 4h11v6H5zM16 6h3v7h-8v3M9.5 16h3v6h-3z',
-    wheel: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 15a3 3 0 100-6 3 3 0 000 6zM12 2v7M3 15l6.5-2M21 15l-6.5-2M7 20l3-6M17 20l-3-6',
-    aura: 'M5 17h14l-2-6H7zM3 21q9 2 18 0M7 7L5 3M12 7V2M17 7l2-4',
-    meter: 'M3 18a9 9 0 1118 0M12 18l5-6M6 18h.1M18 18h.1M12 9v.1',
-    interior: 'M7 21l1-8 2-9h5l-1 9 5 2v6M7 21h12',
-    lock: 'M6 11h12v10H6zM9 11V7a3 3 0 016 0v4M12 15v3',
-    start: 'M7 4l12 8-12 8z',
-    back: 'M9 7l-5 5 5 5M4 12h11a5 5 0 000-10',
-    room: 'M4 21V4h11v17M15 8h5v13M8 12h.1'
-  };
-  function icon(name, size) {
-    return '<svg class="ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-      '<path d="' + (ICONS[name] || ICONS.start) + '"/></svg>';
-  }
 
   /* ---------------- ケント (ガイド役の男子高校生) ---------------- */
   function kent(size) {
@@ -48,5 +24,5 @@
       '<path d="M43 64q7 2 14-1" stroke="#8c4a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
   }
 
-  ILDES.art = { icon: icon, kent: kent };
+  ILDES.art = { kent: kent };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -56,11 +56,13 @@
     var hover = { roll: 0, pitch: 0 };
     var fr = oneEuro(), fp = oneEuro();
     var value = { roll: 0, pitch: 0 };
+    var holdUntil = 0, renew = false, listening = false;
 
     function onOrientation(e) {
       if (e.beta === null || e.gamma === null) return;
-      var a = anglesFromGravity(gravity(e.beta, e.gamma));
+      var g = gravity(e.beta, e.gamma), a = anglesFromGravity(g);
       var first = !sensor.active;
+      sensor.g = g;
       sensor.active = true;
       sensor.roll = a.roll;
       sensor.pitch = a.pitch;
@@ -69,21 +71,39 @@
       history.push({ t: t, roll: a.roll, pitch: a.pitch, flat: a.flat });
       while (history.length && t - history[0].t > 500) history.shift();
       if (first) { neutral.roll = a.roll; neutral.pitch = a.pitch; }
+      if (renew && t >= holdUntil) {      // 向きが変わった後は、今の持ち方を真っ直ぐにし直す
+        renew = false;
+        neutral.roll = a.roll;
+        neutral.pitch = a.pitch;
+        history = [];
+        fr.reset();
+        fp.reset();
+      }
+    }
+    function listen() {
+      if (listening || !root.DeviceOrientationEvent) return;
+      listening = true;
+      root.addEventListener('deviceorientation', onOrientation);
     }
 
     return {
-      /** 最初のタップの中で呼ぶ (iOS は許可の確認が出る) */
+      /**
+       * 最初のタップの中で呼ぶ。許可がなければ値が来ないだけなので、先に受け取りを始める。
+       * (Chrome 151 以降にも requestPermission がある。'granted' を待って受け取ると、動かない端末が出る)
+       */
       start: function () {
         var D = root.DeviceOrientationEvent;
         if (!D) return Promise.resolve(false);
-        var ask = typeof D.requestPermission === 'function' ? D.requestPermission() : Promise.resolve('granted');
-        return ask.then(function (r) {
-          if (r !== 'granted') return false;
-          root.addEventListener('deviceorientation', onOrientation);
-          return true;
-        }).catch(function () { return false; });
+        listen();
+        if (typeof D.requestPermission !== 'function') return Promise.resolve(true);
+        return D.requestPermission().then(function (r) { return r !== 'denied'; }).catch(function () { return false; });
       },
+      /** 許可を求めずに受け取りだけ始める (縦持ちの向きの判断用) */
+      listen: listen,
       hasSensor: function () { return sensor.active; },
+      gravityNow: function () { return sensor.g || null; },
+      /** ms の間は傾きを受けず、その後の持ち方を真っ直ぐにし直す */
+      hold: function (ms) { holdUntil = performance.now() + ms; renew = true; },
       /** 今の向きを真っ直ぐにする。戻り値: 'ok' | 'flat' | 'nosensor' */
       calibrate: function () {
         if (!sensor.active) return 'nosensor';
@@ -106,6 +126,7 @@
       update: function (dt) {
         var roll, pitch;
         if (virtual !== null) { roll = virtual; pitch = 0; }
+        else if (performance.now() < holdUntil) { roll = 0; pitch = 0; }
         else if (sensor.active) { roll = wrap(sensor.roll - neutral.roll); pitch = sensor.pitch - neutral.pitch; }
         else { roll = 0; pitch = 0; }
         value.roll = fr.push(roll, dt);

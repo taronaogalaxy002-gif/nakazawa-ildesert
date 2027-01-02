@@ -1,6 +1,6 @@
 /*
  * オンライン時だけの制限時間表示 (アーケード風の大きな秒数)
- *  - オフラインでは表示もしないし、時間切れも起きない
+ *  - オフラインでは表示もしないし (DOM にも置かない)、時間切れも起きない
  *  - 残り時間は「締め切り時刻」から毎回計算する (画面を裏に回してもずれない)
  *  - 通信対戦では、ホストが決めた締め切りと時計の差 (offsetMs) を渡せば全員同じ秒数になる
  *  - holdAtZero を true にすると、0 で止まって点滅するだけ (画面は勝手に進めない)
@@ -18,8 +18,8 @@
     '.ildes-timer[hidden]{display:none}',
     '.ildes-timer__label{font-size:13px;color:#9aa0ab;padding-bottom:8px}',
     '.ildes-timer__box{display:flex;flex-direction:column;gap:4px;min-width:80px}',
-    '.ildes-timer__digits{font:italic 900 52px/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;',
-    'font-variant-numeric:tabular-nums;text-align:right;padding-right:8px;letter-spacing:1px}',
+    '.ildes-timer__digits{font:900 52px/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;',
+    'font-variant-numeric:tabular-nums;text-align:right;padding-right:8px}',
     '.ildes-timer__bar{height:4px;background:#2a2e38}',
     '.ildes-timer__fill{height:4px;background:#f4f5f7;transform-origin:right center}',
     '.ildes-timer.is-warn .ildes-timer__digits{color:#ff3b30}',
@@ -51,7 +51,6 @@
     el.innerHTML = '<span class="ildes-timer__label">残り</span><span class="ildes-timer__box">' +
       '<span class="ildes-timer__digits">0</span><span class="ildes-timer__bar">' +
       '<div class="ildes-timer__fill"></div></span></span>';
-    opts.mount.appendChild(el);
     var digits = el.querySelector('.ildes-timer__digits');
     var fill = el.querySelector('.ildes-timer__fill');
 
@@ -67,6 +66,7 @@
       interval = null;
       state = null;
       el.hidden = true;
+      el.remove();                 // オフラインの画面には DOM にも残さない
       el.classList.remove('is-warn', 'is-tick', 'is-expired');
     }
 
@@ -110,6 +110,7 @@
       var deadline = options.deadline || now() + seconds * 1000;
       state = { key: key, deadline: deadline, totalMs: (seconds || LIMITS[key]) * 1000, lastSecond: null };
       el.hidden = false;
+      if (!el.parentNode) opts.mount.appendChild(el);
       update();
       if (state && !state.expired) interval = setInterval(update, 100);
       return deadline;
